@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategy Reset - Reflection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Space+Mono:wght@400;700&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --orange-primary: #ffa40d;
+            --orange-secondary: #eb6a00;
+            --gradient-warm: linear-gradient(135deg, #ffa40d 0%, #eb6a00 100%);
+            --dark: #0a0a0a;
+            --gray: #6b6b6b;
+            --white: #ffffff;
+            --off-white: #fafafa;
+        }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: var(--off-white);
+            overflow-x: hidden;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* HEADER */
+        .header {
+            background: var(--white);
+            padding: 30px 60px;
+            border-bottom: 1px solid #f0f0f0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.95);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--orange-primary);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .back-link {
+            font-family: 'Space Mono', monospace;
+            font-size: 14px;
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--orange-primary);
+        }
+
+        /* REFLECTION PAGE */
+        .reflection-page {
+            padding: 140px 60px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .section-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--orange-primary);
+            margin-bottom: 24px;
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, rgba(255,164,13,0.1), rgba(235,106,0,0.1));
+            border-radius: 30px;
+            border: 1px solid rgba(255,164,13,0.2);
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(36px, 5vw, 58px);
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--dark);
+            margin-bottom: 48px;
+            letter-spacing: -0.02em;
+            text-align: center;
+        }
+
+        .reflection-intro {
+            max-width: 900px;
+            margin: 0 auto 80px;
+            text-align: center;
+        }
+
+        .reflection-intro p {
+            font-size: 19px;
+            line-height: 1.8;
+            color: var(--gray);
+            margin-bottom: 24px;
+        }
+
+        .reflection-intro strong {
+            color: var(--orange-secondary);
+            font-weight: 700;
+        }
+
+        /* QUESTION CARDS */
+        .questions-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .question-card {
+            background: var(--white);
+            border: 3px solid #f0f0f0;
+            border-radius: 20px;
+            padding: 36px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            background: var(--gradient-warm);
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .question-card:hover {
+            border-color: transparent;
+            transform: translateX(8px);
+            box-shadow: 0 20px 50px rgba(255,164,13,0.2);
+        }
+
+        .question-card:hover::before {
+            opacity: 1;
+        }
+
+        .question-card.selected {
+            border-color: transparent;
+            background: linear-gradient(135deg, rgba(255,164,13,0.05), rgba(235,106,0,0.05));
+        }
+
+        .question-card.selected::before {
+            opacity: 1;
+        }
+
+        .question-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .question-checkbox {
+            width: 28px;
+            height: 28px;
+            border: 3px solid #d0d0d0;
+            border-radius: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+            transition: all 0.3s ease;
+            position: relative;
+            appearance: none;
+            background: var(--white);
+        }
+
+        .question-checkbox:checked {
+            background: var(--gradient-warm);
+            border-color: var(--orange-primary);
+        }
+
+        .question-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--white);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .question-text {
+            font-size: 18px;
+            line-height: 1.7;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        /* DYNAMIC CTA BOX */
+        .dynamic-cta-box {
+            margin: 80px auto 0;
+            padding: 60px;
+            background: var(--white);
+            border-radius: 30px;
+            text-align: center;
+            border: 3px solid transparent;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .dynamic-cta-box::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            background: var(--gradient-warm);
+            border-radius: 30px;
+            z-index: -1;
+        }
+
+        .cta-message {
+            font-size: 20px;
+            line-height: 1.8;
+            color: var(--gray);
+            margin-bottom: 36px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 24px 60px;
+            font-family: 'Space Mono', monospace;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--white);
+            background: var(--gradient-warm);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 40px rgba(255,164,13,0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(255,164,13,0.5);
+        }
+
+        .soft-exit {
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid #f0f0f0;
+            text-align: center;
+        }
+
+        .soft-exit p {
+            color: var(--gray);
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+
+        .soft-exit a {
+            color: var(--orange-primary);
+            text-decoration: none;
+            font-weight: 700;
+            border-bottom: 2px solid var(--orange-primary);
+            transition: all 0.3s ease;
+            font-size: 17px;
+        }
+
+        .soft-exit a:hover {
+            color: var(--orange-secondary);
+            border-bottom-color: var(--orange-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 20px 24px;
+            }
+
+            .reflection-page {
+                padding: 80px 24px;
+            }
+
+            .question-card {
+                padding: 28px;
+            }
+
+            .dynamic-cta-box {
+                padding: 40px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-content">
+            <a href="index.html" class="logo">Strategy Reset</a>
+            <a href="index.html" class="back-link">← Back to overview</a>
+        </div>
+    </div>
+
+    <!-- REFLECTION PAGE -->
+    <section class="reflection-page">
+        <div class="container">
+            <span class="section-label">Reflection</span>
+            <h2 class="section-title">A quick gut-check for leadership teams under pressure</h2>
+            
+            <div class="reflection-intro">
+                <p>These aren't diagnostic questions. There's no score. There's no report at the end telling you what to do.</p>
+                <p>They're designed to surface what you probably already know but haven't said out loud yet.</p>
+                <p><strong>Select any questions your leadership team couldn't answer clearly and consistently today.</strong></p>
+            </div>
+
+            <div class="questions-grid" id="questions-container">
+                <!-- Questions will be dynamically populated -->
+            </div>
+
+            <div class="dynamic-cta-box">
+                <p id="cta-message" class="cta-message">
+                    Select any questions that feel unresolved for your team.
+                </p>
+                <button id="cta-button" class="cta-button" style="display: none;">Request a conversation</button>
+                
+                <div class="soft-exit">
+                    <p>Not ready for a conversation?</p>
+                    <a href="javascript:void(0);" id="pdf-link">Send me these questions as a PDF to share with my team</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const questions = [
+            "Which decisions are we actively avoiding right now—and what is the cost of that avoidance?",
+            "Where are we continuing work primarily because exiting it feels politically or reputationally risky?",
+            "Which assumptions about funding, capacity, or demand no longer match current conditions—even if we haven't named them yet?",
+            "If we had to narrow our focus by 20% over the next 12 months, what would be hardest to let go of—and why?",
+            "Where do leadership, the board, and operators tell materially different stories about what matters most?",
+            "Which programs or priorities consume the most attention but generate the least strategic leverage?",
+            "What work are we protecting because it once mattered—not because it still does?",
+            "If a new leader joined tomorrow, what parts of our strategy would require the most explanation or defense?",
+            "Where does our external narrative feel stronger than our internal reality?",
+            "What decisions will become harder—or impossible—if we wait another year?",
+            "Whose perspective would most challenge our current strategy—and have we heard it recently?",
+            "If we had to clearly articulate what we will say no to over the next 18 months, could we do it today?"
+        ];
+
+        const container = document.getElementById('questions-container');
+        const ctaMessage = document.getElementById('cta-message');
+        const ctaButton = document.getElementById('cta-button');
+        const pdfLink = document.getElementById('pdf-link');
+
+        questions.forEach((question, index) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            
+            const label = document.createElement('label');
+            label.className = 'question-label';
+            
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.id = `q${index}`;
+            checkbox.className = 'question-checkbox';
+            
+            const text = document.createElement('span');
+            text.className = 'question-text';
+            text.textContent = question;
+            
+            label.appendChild(checkbox);
+            label.appendChild(text);
+            card.appendChild(label);
+            container.appendChild(card);
+
+            checkbox.addEventListener('change', () => {
+                if (checkbox.checked) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+                updateCTA();
+            });
+
+            card.addEventListener('click', (e) => {
+                if (e.target !== checkbox) {
+                    checkbox.checked = !checkbox.checked;
+                    checkbox.dispatchEvent(new Event('change'));
+                }
+            });
+        });
+
+        function updateCTA() {
+            const checkedCount = document.querySelectorAll('.question-checkbox:checked').length;
+            
+            if (checkedCount === 0) {
+                ctaMessage.textContent = "Select any questions that feel unresolved for your team.";
+                ctaButton.style.display = 'none';
+            } else if (checkedCount <= 2) {
+                ctaMessage.textContent = "A couple of open questions. That might be normal. If you'd like to think through them with someone outside the organization, we're here.";
+                ctaButton.style.display = 'inline-block';
+            } else if (checkedCount <= 5) {
+                ctaMessage.textContent = "Several unresolved questions. That's usually a signal—not of failure, but of a strategy that's drifted from the conditions it was built for. A reset might be the right next step.";
+                ctaButton.style.display = 'inline-block';
+            } else {
+                ctaMessage.textContent = "A lot of these are unresolved. That's not an indictment—it's often the reality for leadership teams navigating conditions their current strategy wasn't designed for. But continuing forward without confronting it creates compounding risk. This is exactly when a reset matters.";
+                ctaButton.style.display = 'inline-block';
+            }
+        }
+
+        ctaButton.addEventListener('click', () => {
+            const selectedQuestions = [];
+            document.querySelectorAll('.question-checkbox:checked').forEach((checkbox) => {
+                const questionText = checkbox.parentElement.querySelector('.question-text').textContent;
+                selectedQuestions.push(questionText);
+            });
+            
+            // Redirect to contact page with selected questions
+            const queryString = encodeURIComponent(JSON.stringify(selectedQuestions));
+            window.location.href = `contact.html?questions=${queryString}`;
+        });
+
+        pdfLink.addEventListener('click', () => {
+            alert('PDF download functionality - generates a PDF with all reflection questions');
+        });
+    </script>
+</body>
+</html>
